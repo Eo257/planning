@@ -10,9 +10,10 @@
 
 ## 2단계: 기능
 - 카페24의 PHP·DB 버전 확인
-- `schema.sql`로 `votes` 테이블 만들기
+- `schema.sql`로 `votes`, `lunch_menus` 테이블 만들기
+- 메뉴를 직접 써서 추가하기
 - `api.php`, `config.sample.php` 만들기 (`config.php`는 `.gitignore`에 추가)
-- 버튼을 누르면 한 줄 저장하기
+- 메뉴를 고르고 [선택하기]를 누르면 한 줄 저장하기
 - 메뉴별 표를 세어 막대로 보여 주기
 
 **확인:** 누른 만큼 표가 늘고, 새로고침해도 남아 있다.

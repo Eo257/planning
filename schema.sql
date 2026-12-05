@@ -1,0 +1,13 @@
+-- 카페24 DB 관리 도구(phpMyAdmin 등)에서 한 번 실행합니다.
+CREATE TABLE votes (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  menu VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE lunch_menus (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(20) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO lunch_menus (name) VALUES ('김치찌개'), ('돈가스'), ('비빔밥'), ('라면'), ('샐러드');
