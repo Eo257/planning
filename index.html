@@ -18,11 +18,20 @@
     <h2>메뉴를 고르고 [선택하기]</h2>
     <ul id="results"></ul>
     <button type="button" id="vote" disabled>선택하기</button>
+    <button type="button" id="show">결과 보기</button>
+
+    <section id="summary" hidden>
+      <h2>투표 결과</h2>
+      <p id="winner" role="status"></p>
+      <ol id="ranking"></ol>
+    </section>
     <p id="status" role="status"></p>
   </main>
 
   <style>
-    /* 결과 막대와 고른 메뉴 표시 (꾸미기는 3단계) */
+    /* 결과 막대, 고른 메뉴, 1등 표시 (꾸미기는 3단계) */
+    #winner, #ranking .top { font-weight: 700; }
+    #winner { font-size: 1.25rem; }
     #results button[aria-pressed="true"] { background: #222; color: #fff; }
     progress { display: block; width: 100%; height: 16px; }
   </style>
@@ -35,6 +44,31 @@
     const statusText = document.getElementById('status');
     const voteButton = document.getElementById('vote');
     let selected = null; // 고른 메뉴 이름
+    let latest = [];     // 마지막으로 받은 결과
+    const showButton = document.getElementById('show');
+    const summary = document.getElementById('summary');
+
+    // 표가 많은 순서로 보여 주고, 가장 많은 메뉴를 알려 준다 (동점이면 모두).
+    function renderSummary() {
+      const sorted = [...latest].sort((a, b) => b.total - a.total);
+      const max = sorted.length ? sorted[0].total : 0;
+      const top = sorted.filter((row) => row.total === max).map((row) => row.menu);
+      document.getElementById('winner').textContent = max === 0
+        ? '아직 투표가 없습니다.'
+        : `가장 많은 표: ${top.join(', ')} (${max}표)`;
+      document.getElementById('ranking').replaceChildren(...sorted.map(({ menu, total }) => {
+        const item = document.createElement('li');
+        const label = document.createElement('span');
+        const bar = document.createElement('progress');
+        label.textContent = `${menu}: ${total}표`;
+        bar.max = Math.max(1, max);
+        bar.value = total;
+        bar.setAttribute('aria-label', label.textContent);
+        item.classList.toggle('top', max > 0 && total === max);
+        item.append(label, bar);
+        return item;
+      }));
+    }
 
     // 고른 메뉴만 눌린 모양으로 보이고, 고르기 전에는 [선택하기]를 막는다.
     function showSelection() {
@@ -44,29 +78,24 @@
       voteButton.disabled = selected === null;
     }
 
-    // 메뉴마다 투표 버튼과 막대를 만든다. 글자는 textContent로만 넣는다.
-    // 막대 길이는 가장 많은 표를 받은 메뉴를 기준으로 한다.
+    // 메뉴마다 고르기 버튼을 만든다. 표 수는 [결과 보기]를 눌러야 보인다.
+    // 글자는 textContent로만 넣는다.
     function render(rows) {
-      const max = Math.max(1, ...rows.map((row) => row.total));
-      results.replaceChildren(...rows.map(({ menu, total }) => {
+      latest = rows;
+      results.replaceChildren(...rows.map(({ menu }) => {
         const item = document.createElement('li');
         const button = document.createElement('button');
-        const count = document.createElement('span');
-        const bar = document.createElement('progress');
         button.type = 'button';
         button.textContent = menu;
-        count.textContent = ` ${total}표`;
-        bar.max = max;
-        bar.value = total;
-        bar.setAttribute('aria-label', `${menu} ${total}표`);
         button.addEventListener('click', () => {
           selected = menu;
           showSelection();
         });
-        item.append(button, count, bar);
+        item.append(button);
         return item;
       }));
       showSelection();
+      if (!summary.hidden) renderSummary();
     }
 
     // body가 없으면 결과 읽기. 어떤 요청이든 최신 결과를 받는다.
@@ -104,6 +133,14 @@
       // 투표에 성공하면 선택을 풀어 실수로 두 번 누르지 않게 한다.
       if (voted) selected = null;
       showSelection();
+    });
+
+    // 누를 때마다 최신 결과를 다시 받아 보여 준다.
+    showButton.addEventListener('click', async () => {
+      if (await send(showButton, undefined, '결과를 불러오지 못했습니다. 다시 눌러 주세요.')) {
+        summary.hidden = false;
+        renderSummary();
+      }
     });
 
     form.addEventListener('submit', async (event) => {
