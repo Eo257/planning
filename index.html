@@ -4,6 +4,78 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>점심 메뉴 투표</title>
+  <style>
+    :root { --ink: #17181c; --muted: #6b7080; --line: #e5e7ec; --accent: #4f46e5; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #f6f7f9; color: var(--ink); line-height: 1.5;
+      font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    main { max-width: 480px; margin: 0 auto; padding: 28px 16px 48px; }
+    h1 { margin: 0 0 20px; font-size: 1.6rem; letter-spacing: -0.02em; }
+    h2 { margin: 28px 0 10px; font-size: 1rem; color: var(--muted); }
+    label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--muted); }
+    #menu-form { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; }
+    #menu-form label { grid-column: 1 / -1; }
+    button, input { font: inherit; font-size: 1rem; border-radius: 12px; }
+    input { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); background: #fff; }
+    button { min-height: 48px; padding: 0 16px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #a5a0f5; outline-offset: 2px; }
+    ul, ol { list-style: none; margin: 0; padding: 0; }
+    #results { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #results button { width: 100%; height: 100%; min-height: 60px; overflow-wrap: anywhere; }
+    #results button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    #vote, #show { width: 100%; margin-top: 10px; }
+    #vote { border-color: var(--ink); background: var(--ink); color: #fff; }
+    #status:not(:empty) { color: #b3261e; }
+    #winner { margin: 0 0 10px; font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
+    #ranking li { margin-bottom: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow-wrap: anywhere; }
+    #ranking .top { border-color: var(--accent); font-weight: 700; }
+    progress { display: block; width: 100%; height: 10px; margin-top: 6px; accent-color: var(--accent); }
+
+    /* ───── 축하 파티 ───── */
+    #party {
+      width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; padding: 0; border: 0;
+      overflow: hidden; color: #fff;
+      background: radial-gradient(circle at 50% 45%, #7b2ff7, #2b0a5c 60%, #120326);
+    }
+    #party[open] { display: grid; place-items: center; }
+    /* 반짝임은 눈이 편하도록 천천히 */
+    #party::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle, #ffd6f5 0 2px, transparent 3px) 0 0 / 70px 70px,
+                  radial-gradient(circle, #fff3a3 0 2px, transparent 3px) 35px 25px / 90px 90px;
+      animation: twinkle 1.4s ease-in-out infinite alternate;
+    }
+    #stage { position: absolute; inset: 0; pointer-events: none; }
+    #stage > * { position: absolute; }
+    .cat { animation: dance 0.8s ease-in-out infinite alternate; }
+    .confetti { top: -20px; width: 9px; height: 15px; animation: fall linear infinite; }
+    .firework { width: 6px; height: 6px; border-radius: 50%; animation: burst 1.8s ease-out infinite; }
+    .winner-box { position: relative; z-index: 1; width: 100%; margin-bottom: 110px; padding: 24px 16px; text-align: center; background: radial-gradient(closest-side, rgba(18, 3, 38, 0.8), transparent); }
+    .winner-box p { margin: 0; font-size: 1.4rem; font-weight: 800; text-shadow: 0 2px 8px #000; }
+    #champion {
+      margin: 64px auto; font-size: clamp(2.4rem, 11vw, 4rem); font-weight: 900; line-height: 1.15;
+      overflow-wrap: anywhere; color: #ffe45c; text-shadow: 3px 3px 0 #ff3ea5, 0 0 24px #fff;
+      animation: spin 2.4s linear infinite, grow 1s ease-out;
+    }
+    #santa { position: absolute; z-index: 1; bottom: 74px; left: 50%; width: 190px; translate: -50% 0; animation: toot 0.6s ease-in-out infinite alternate; }
+    #close { position: absolute; z-index: 2; bottom: 16px; left: 50%; translate: -50% 0; min-width: 160px; border: 0; background: #fff; }
+    @keyframes twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+    @keyframes spin { to { rotate: 360deg; } }
+    @keyframes grow { from { scale: 0.2; } to { scale: 1; } }
+    @keyframes dance { from { rotate: -16deg; translate: 0 0; } to { rotate: 16deg; translate: 0 -16px; } }
+    @keyframes toot { from { rotate: -3deg; } to { rotate: 3deg; } }
+    @keyframes fall { to { translate: 40px 110vh; rotate: 720deg; } }
+    @keyframes burst {
+      0% { opacity: 1; box-shadow: 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor; }
+      100% { opacity: 0; box-shadow: 0 -70px currentColor, 50px -50px currentColor, 70px 0 currentColor, 50px 50px currentColor, 0 70px currentColor, -50px 50px currentColor, -70px 0 currentColor, -50px -50px currentColor; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #party *, #party::before { animation: none !important; }
+    }
+  </style>
 </head>
 <body>
   <main>
@@ -28,13 +100,50 @@
     <p id="status" role="status"></p>
   </main>
 
-  <style>
-    /* 결과 막대, 고른 메뉴, 1등 표시 (꾸미기는 3단계) */
-    #winner, #ranking .top { font-weight: 700; }
-    #winner { font-size: 1.25rem; }
-    #results button[aria-pressed="true"] { background: #222; color: #fff; }
-    progress { display: block; width: 100%; height: 16px; }
-  </style>
+  <dialog id="party" aria-labelledby="champion">
+    <div id="stage" aria-hidden="true"></div>
+    <div class="winner-box">
+      <p>🎉 오늘의 1위 🎉</p>
+      <div id="champion"></div>
+      <p id="champion-votes"></p>
+    </div>
+
+    <!-- 선글라스를 끼고 트럼펫을 부는 산타 -->
+    <svg id="santa" viewBox="0 0 200 170" aria-hidden="true">
+      <path d="M30 170q5-65 60-65t60 65z" fill="#e0263f"/>
+      <circle cx="90" cy="72" r="36" fill="#ffd2b0"/>
+      <path d="M54 80q0 62 36 62t36-62q-14 18-36 14t-36-14z" fill="#fff"/>
+      <path d="M52 52Q80-8 132 18l8 28-14-12-2 18z" fill="#e0263f"/>
+      <rect x="50" y="42" width="80" height="14" rx="7" fill="#fff"/>
+      <circle cx="141" cy="48" r="11" fill="#fff"/>
+      <path d="M62 65h24v9q-2 8-12 8t-12-8zM94 65h24v9q-2 8-12 8t-12-8z" fill="#111"/>
+      <path d="M84 68h12" stroke="#111" stroke-width="4"/>
+      <path d="M67 68l7 0-5 8z" fill="#fff" opacity=".6"/>
+      <circle cx="90" cy="86" r="6" fill="#f39a86"/>
+      <path d="M96 100h62l30-22v56l-30-22H96z" fill="#ffc928" stroke="#a87800" stroke-width="3"/>
+      <path d="M112 100V88m14 12V88m14 12V88" stroke="#a87800" stroke-width="6"/>
+      <circle cx="108" cy="110" r="11" fill="#ffd2b0"/>
+      <text x="168" y="62" font-size="26" fill="#fff">♪</text>
+      <text x="186" y="40" font-size="20" fill="#ffe45c">♫</text>
+    </svg>
+    <button type="button" id="close">닫기</button>
+  </dialog>
+
+  <!-- 산타모자를 쓴 고양이 (복제해서 군단을 만든다) -->
+  <template id="cat">
+    <svg class="cat" viewBox="0 0 80 100">
+      <path d="M58 82q22 0 16-24" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="40" cy="76" rx="21" ry="22" fill="currentColor"/>
+      <path d="M24 66L6 52M56 66l18-14M30 93l-6 6M50 93l6 6" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      <path d="M17 42L14 18l18 12h16l18-12-3 24z" fill="currentColor"/>
+      <circle cx="40" cy="47" r="23" fill="currentColor"/>
+      <circle cx="31" cy="45" r="3.5" fill="#222"/><circle cx="49" cy="45" r="3.5" fill="#222"/>
+      <path d="M37 53h6l-3 4zM33 59q4 4 7 0 3 4 7 0" fill="none" stroke="#222" stroke-width="2"/>
+      <path d="M22 30Q36-6 62 14l-4 16z" fill="#e0263f"/>
+      <rect x="19" y="27" width="42" height="8" rx="4" fill="#fff"/>
+      <circle cx="64" cy="14" r="6" fill="#fff"/>
+    </svg>
+  </template>
 
   <script>
     const API = 'api.php';
@@ -135,11 +244,59 @@
       showSelection();
     });
 
+    const party = document.getElementById('party');
+    const stage = document.getElementById('stage');
+    const random = (from, to) => from + Math.random() * (to - from);
+    const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+
+    function addPiece(element, styles) {
+      Object.assign(element.style, styles);
+      stage.append(element);
+    }
+
+    // 1위가 있을 때만 파티를 연다.
+    function celebrate() {
+      const max = Math.max(0, ...latest.map((row) => row.total));
+      if (max === 0) return;
+      const top = latest.filter((row) => row.total === max).map((row) => row.menu);
+      document.getElementById('champion').textContent = top.join(' · ');
+      document.getElementById('champion-votes').textContent = `${max}표 축하해요!`;
+
+      stage.replaceChildren();
+      const colors = ['#ff6fae', '#ffe45c', '#6ee7ff', '#8cf59b', '#c9a7ff', '#fff'];
+      const furs = ['#ffb35c', '#f4f1ea', '#b8bcc8', '#ffd98a', '#d9a07a'];
+      for (let i = 0; i < 6; i += 1) {
+        const piece = document.createElement('i');
+        piece.className = 'firework';
+        addPiece(piece, { left: `${random(12, 88)}%`, top: `${random(8, 70)}%`,
+          color: pickOne(colors), animationDelay: `${random(0, 1.8)}s` });
+      }
+      // 고양이 군단: 5칸 × 8줄에 흩뿌린다.
+      for (let i = 0; i < 40; i += 1) {
+        const cat = document.getElementById('cat').content.firstElementChild.cloneNode(true);
+        addPiece(cat, { left: `${(i % 5) * 20 + random(-4, 8)}%`,
+          top: `${Math.floor(i / 5) * 12.5 + random(-3, 4)}%`,
+          width: `${random(42, 78)}px`, color: pickOne(furs),
+          animationDelay: `${random(-0.8, 0)}s`, animationDuration: `${random(0.45, 0.9)}s` });
+      }
+      for (let i = 0; i < 90; i += 1) {
+        const piece = document.createElement('i');
+        piece.className = 'confetti';
+        addPiece(piece, { left: `${random(0, 100)}%`, background: pickOne(colors),
+          animationDelay: `${random(-5, 0)}s`, animationDuration: `${random(2.8, 5)}s` });
+      }
+      party.showModal();
+    }
+
+    document.getElementById('close').addEventListener('click', () => party.close());
+    party.addEventListener('close', () => stage.replaceChildren());
+
     // 누를 때마다 최신 결과를 다시 받아 보여 준다.
     showButton.addEventListener('click', async () => {
       if (await send(showButton, undefined, '결과를 불러오지 못했습니다. 다시 눌러 주세요.')) {
         summary.hidden = false;
         renderSummary();
+        celebrate();
       }
     });
 

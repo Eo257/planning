@@ -27,3 +27,4 @@ There is no build, lint or test tooling, and PHP is not installed on this Mac. A
 - Menu names are 1–20 characters, unique, and rendered as literal text. Votes are accepted only for listed menus.
 - Use prepared statements; DB credentials stay out of `index.html` and GitHub.
 - The layout must work well on phones.
+- Design chosen by the user: plain modern everyday screen; [결과 보기] opens a loud full-screen party (spinning winner name, fireworks, confetti, many santa-hat cats, santa in sunglasses playing a trumpet), all inline CSS/SVG. Keep flashing slow and honor reduced motion.
