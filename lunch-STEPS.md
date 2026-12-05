@@ -1,6 +1,6 @@
 # 만들 순서
 
-기준 문서: [planning-PRD.md](planning-PRD.md)
+기준 문서: [lunch-PRD.md](lunch-PRD.md)
 
 ## 1단계: 뼈대
 - `index.html` 파일 만들기

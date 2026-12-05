@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-A lunch menu voting web app for one class, to be built from the documents here. No application code exists yet. Documents are written in Korean.
+A lunch menu voting web app for one class, to be built from the documents here. `index.html` holds the page; lunch-STEPS.md defines what each stage adds. Documents are written in Korean.
 
-- [planning-PRD.md](planning-PRD.md): requirements and completion criteria (the source of truth)
-- [planning-STEPS.md](planning-STEPS.md): build order in four stages (skeleton → features → design → verification), each with its own check
+- [lunch-PRD.md](lunch-PRD.md): requirements and completion criteria (the source of truth)
+- [lunch-STEPS.md](lunch-STEPS.md): build order in four stages (skeleton → features → design → verification), each with its own check
 
 ## Running and verifying
 
-There is no build, lint or test tooling, and PHP is not installed on this Mac. A static server shows the page but cannot run `api.php`; to exercise the page locally, use a mock server that answers `api.php`. Real saving can only be verified on Cafe24, against planning-PRD.md §8.
+There is no build, lint or test tooling, and PHP is not installed on this Mac. A static server shows the page but cannot run `api.php`; to exercise the page locally, use a mock server that answers `api.php`. Real saving can only be verified on Cafe24, against lunch-PRD.md §8.
 
 ## Architecture
 
