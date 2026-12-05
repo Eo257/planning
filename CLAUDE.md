@@ -23,8 +23,8 @@ There is no build, lint or test tooling, and PHP is not installed on this Mac. A
 
 ## Constraints
 
-- `api.php` only reads results, adds menus and adds votes. No update or delete.
+- `api.php` reads results, adds menus, adds votes, and `reset` deletes all votes (menus stay; the page confirms first). The user asked for reset; no other update or delete. There is no login, so anyone can reset.
 - Menu names are 1–20 characters, unique, and rendered as literal text. Votes are accepted only for listed menus.
 - Use prepared statements; DB credentials stay out of `index.html` and GitHub.
 - The layout must work well on phones.
-- Design chosen by the user: plain modern everyday screen; [결과 보기] opens a loud full-screen party (spinning winner name, fireworks, confetti, many santa-hat cats, santa in sunglasses playing a trumpet), all inline CSS/SVG. Keep flashing slow and honor reduced motion.
+- Design chosen by the user: plain modern everyday screen; [결과 보기] opens a loud full-screen party (spinning winner name, fireworks, confetti, many santa-hat cats, santa in sunglasses playing a trumpet), all inline CSS/SVG plus emoji props. Most cats dance identically; each special behaviour belongs to exactly one cat (the train counts as one act). The user wants order within chaos (not a stiff grid, not random scatter), equal-sized ordinary cats with larger special ones, every cat moving, and no giant screen-covering cat: specials have fixed slots or lanes in `addSpecialCats`, and `addCrowd` places ordinary cats in a staggered pattern with slight jitter, mirrored halves and a wave-timed dance, skipping text, santa, buttons and specials, and dimming cats in the reindeer/train lane. The reindeer is an inline SVG (`template#deer`) that shakes its head while red club-style laser beams sweep from its nose only (swept, not strobed; hidden off screen and under reduced motion). Extras: food rain, reindeer, disco lights, shake, news ticker, tap for meow/fireworks, opt-in synthesized sound (a looping 128 BPM meow EDM remix built in WebAudio, `playStep`; no audio files). Keep flashing slow and honor reduced motion.

@@ -1,5 +1,5 @@
 <?php
-// 점심 투표 API: 결과 읽기(GET), 메뉴 추가와 투표(POST)만 처리한다.
+// 점심 투표 API: 결과 읽기(GET), 메뉴 추가, 투표, 리셋(POST)만 처리한다.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -38,11 +38,14 @@ try {
         $menu = is_array($body) && isset($body['menu']) && is_string($body['menu']) ? $body['menu'] : '';
         // 앞뒤 공백(전각 공백 포함)을 없애고 1~20자만 받는다.
         $menu = (string) preg_replace('/^[\s\p{Z}\x{FEFF}]+|[\s\p{Z}\x{FEFF}]+$/u', '', $menu);
-        if (preg_match('/^.{1,20}$/us', $menu) !== 1) {
+        if ($action !== 'reset' && preg_match('/^.{1,20}$/us', $menu) !== 1) {
             respond(400, array('error' => 'bad menu'));
         }
 
-        if ($action === 'add') {
+        if ($action === 'reset') {
+            // 표만 모두 지운다. 메뉴 목록은 남긴다.
+            $db->exec('DELETE FROM votes');
+        } elseif ($action === 'add') {
             // 이미 있는 메뉴면 새로 만들지 않는다.
             $statement = $db->prepare('INSERT IGNORE INTO lunch_menus (name) VALUES (?)');
             $statement->execute(array($menu));
